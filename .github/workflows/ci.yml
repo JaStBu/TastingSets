@@ -3,6 +3,7 @@ name: CI
 # Runs for pull requests (created, new commits pushed, reopened).
 # Pushes to main are checked by pages.yml, which calls this workflow before deploying,
 # so there is deliberately no `push` trigger here (it would run the check twice).
+# The code is tested in the pytasting repository; this repository only checks the data.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -12,68 +13,21 @@ permissions:
   contents: read
 
 jobs:
-  code-test:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0 # full history and tags, the package version is derived from them
-
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Lint
-        run: uv run ruff check
-
-      - name: Check formatting
-        run: uv run ruff format --check
-
-      # Coverage is reported in the job summary and pull request comment; no coverage threshold is enforced.
-      - name: Unit tests
-        run: |
-          uv run pytest \
-            --cov=tastingsets \
-            --cov-report=term-missing \
-            --cov-report=xml:cobertura.xml
-
-      - name: Generate Coverage Summary
-        uses: irongut/CodeCoverageSummary@51cc3a756ddcd398d447c044c02cb6aa83fdae95 # v1.3.0
-        with:
-          filename: cobertura.xml
-          badge: true
-          format: markdown
-          output: both
-
-      - name: Add Coverage Summary to Job Summary
-        run: cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Add Coverage PR Comment
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
-        with:
-          path: code-coverage-results.md
-
   data-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0 # full history and tags, the package version is derived from them
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
+      # Installs the pytasting release pinned in pyproject.toml / uv.lock.
       - name: Install dependencies
         run: uv sync --locked
 
       # Warnings (e.g. a spirit whose distillery has no entry) show up as annotations,
       # the job only fails on errors.
       - name: Validate data
-        run: uv run tastingsets validate
+        run: uv run pytasting validate
 
       - name: Build site (smoke test)
-        run: uv run tastingsets build --out dist
+        run: uv run pytasting build --out dist
