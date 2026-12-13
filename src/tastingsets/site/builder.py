@@ -86,7 +86,8 @@ def build(
     """Generate the site and return all written files.
 
     Raises :class:`BuildError` if the data has validation errors (warnings are fine).
-    ``imprint`` supplies the legal notice; without it the page says it is not configured.
+    ``imprint`` supplies the legal notice and the controller in the privacy policy; without
+    it both pages say it is not configured.
     """
     issues = validate(repo)
     if has_errors(issues):
@@ -154,6 +155,7 @@ def build(
         )
         render("stats.html", lang_dir / "stats" / "index.html", context("stats/", report=overall))
         render("imprint.html", lang_dir / "imprint" / "index.html", context("imprint/"))
+        render("privacy.html", lang_dir / "privacy" / "index.html", context("privacy/"))
         for tasting_set in catalog.tasting_sets.values():
             render(
                 "set.html",

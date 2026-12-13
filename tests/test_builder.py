@@ -273,6 +273,23 @@ def test_imprint_page_uses_environment_values(data_dir, tmp_path, monkeypatch, c
     )
 
 
+def test_privacy_page_names_controller_and_is_linked(data_dir, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("TASTINGSETS_IMPRINT_NAME", "Erika Mustermann")
+    monkeypatch.setenv("TASTINGSETS_IMPRINT_ADDRESS", "Musterweg 1")
+    monkeypatch.setenv("TASTINGSETS_IMPRINT_EMAIL", "erika@example.org")
+    out = tmp_path / "dist"
+    assert main(["build", "--data", str(data_dir), "--out", str(out), "--require-imprint"]) == 0
+
+    de = (out / "de" / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert "Datenschutzerklärung" in de
+    assert "Erika Mustermann" in de
+    assert 'href="mailto:erika@example.org"' in de
+    assert "Privacy policy" in (out / "en" / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert 'href="/de/privacy/">Datenschutz</a>' in (out / "de" / "index.html").read_text(
+        encoding="utf-8"
+    )
+
+
 def test_missing_imprint_warns_or_fails_on_request(data_dir, tmp_path, monkeypatch, capsys):
     for name in ("NAME", "ADDRESS", "EMAIL", "PHONE"):
         monkeypatch.delenv(f"TASTINGSETS_IMPRINT_{name}", raising=False)

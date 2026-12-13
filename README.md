@@ -126,6 +126,8 @@ Every page links to a localized legal notice (`/<lang>/imprint/`) in the footer.
 - **Later image build:** pass the same `TASTINGSETS_IMPRINT_*` variables to the build or the container; no code change is needed.
 - Without the variables (local builds, `ci.yml`), the page says that the provider information is not configured and the build prints a warning.
 
+The footer also links to a localized privacy policy (`/<lang>/privacy/`). It names the same person as controller (from the variables above) and describes the hosting on GitHub Pages, the absence of cookies, tracking and external content, email contact and the GDPR rights. Its text lives in the `privacy.*` keys in `locales/`; if the site starts embedding external content (fonts, scripts, analytics), update it accordingly.
+
 ## Publishing (GitHub Pages)
 
 - `.github/workflows/ci.yml` has separate `code-test` and `data-test` jobs. `code-test` does lint, format check and tests; `data-test` validates the data (warnings appear as annotations, the job stays green) and performs a smoke build. The test step measures coverage of the `tastingsets` package, writes a Markdown summary to the job summary (tab "Summary"), and posts it as a comment on same-repository pull requests. No coverage minimum is enforced. It runs when a pull request is opened, when commits are pushed to a branch with an open pull request, and when a pull request is reopened. It is also a reusable workflow (`workflow_call`).
