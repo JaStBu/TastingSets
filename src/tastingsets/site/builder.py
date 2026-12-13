@@ -20,6 +20,7 @@ from tastingsets.i18n import (
     country_name,
     localized,
 )
+from tastingsets.imprint import Imprint
 from tastingsets.languages import DEFAULT_LANGUAGE
 from tastingsets.models import TastingSet
 from tastingsets.repository.base import Repository
@@ -80,10 +81,12 @@ def build(
     base_url: str = "/",
     languages: Sequence[str] | None = None,
     locales_dir: Path | str = DEFAULT_LOCALES_DIR,
+    imprint: Imprint | None = None,
 ) -> list[Path]:
     """Generate the site and return all written files.
 
     Raises :class:`BuildError` if the data has validation errors (warnings are fine).
+    ``imprint`` supplies the legal notice; without it the page says it is not configured.
     """
     issues = validate(repo)
     if has_errors(issues):
@@ -103,6 +106,7 @@ def build(
             f"(languages: {', '.join(languages)})"
         )
 
+    imprint = imprint or Imprint()
     catalog = Catalog.from_repository(repo)
     env = make_environment(base_url)
     out = Path(out_dir)
@@ -126,6 +130,7 @@ def build(
                 "lang": lang,
                 "languages": list(languages),
                 "page_path": page_path,
+                "imprint": imprint,
                 "t": translator.t,
                 "category_name": lambda category: localized(category.names, lang),
                 "localized_text": lambda texts: localized(texts, lang),
@@ -148,6 +153,7 @@ def build(
             context("", entries=entries, report=overall),
         )
         render("stats.html", lang_dir / "stats" / "index.html", context("stats/", report=overall))
+        render("imprint.html", lang_dir / "imprint" / "index.html", context("imprint/"))
         for tasting_set in catalog.tasting_sets.values():
             render(
                 "set.html",

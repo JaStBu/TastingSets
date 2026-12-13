@@ -22,7 +22,7 @@ Commands:
 | Command | Purpose |
 | --- | --- |
 | `tastingsets validate [--data DIR] [--strict]` | Validates all data files. Exit code 1 on errors (with `--strict` also on warnings). Inside GitHub Actions, findings are also printed as annotations. |
-| `tastingsets build [--data DIR] [--out DIR] [--base-url /TastingSets/] [--languages LANG ...]` | Validates and generates the static site. By default, builds every language with a JSON file in `locales/`; `--languages` selects a subset. Aborts on errors. |
+| `tastingsets build [--data DIR] [--out DIR] [--base-url /TastingSets/] [--languages LANG ...] [--require-imprint]` | Validates and generates the static site. By default, builds every language with a JSON file in `locales/`; `--languages` selects a subset. Aborts on errors. The legal notice is read from environment variables, see [Legal notice](#legal-notice-impressum); `--require-imprint` aborts if they are missing. |
 | `tastingsets schema [--out DIR]` | Writes the JSON schemas to `schemas/` (optional, editor support only, see [Editor support](#editor-support-optional)). |
 
 ## Data model
@@ -110,6 +110,21 @@ The package version is not stored in `pyproject.toml`. It is derived from Git ta
 - **CI:** `actions/checkout` uses `fetch-depth: 0`, otherwise the tags are missing and the version is wrong.
 - **Local:** the `cache-keys` in `[tool.uv]` make `uv sync` rebuild the editable install after a new commit or tag. Otherwise run `uv sync --reinstall-package tastingsets`.
 - **Site:** the footer shows `TastingSets vX.Y.Z` with a link to the repository (`[project.urls]` in `pyproject.toml`). Without an installed package the version is `unknown` and is omitted. The site is static and only knows the version from its build, so a new tag has no effect until the site is rebuilt: pushing a tag (also via a GitHub release) starts `pages.yml`, see [Publishing](#publishing-github-pages). Between two releases the footer shows a dev version.
+
+## Legal notice (Impressum)
+
+Every page links to a localized legal notice (`/<lang>/imprint/`) in the footer. The provider data is not part of the code or the data; `tastingsets build` reads it from environment variables:
+
+| Variable | Required | Content |
+| --- | --- | --- |
+| `TASTINGSETS_IMPRINT_NAME` | yes | Name of the responsible person |
+| `TASTINGSETS_IMPRINT_ADDRESS` | yes | Postal address; line breaks as real line breaks or the literal `\n` |
+| `TASTINGSETS_IMPRINT_EMAIL` | yes | Contact email address |
+| `TASTINGSETS_IMPRINT_PHONE` | no | Phone number |
+
+- **GitHub Pages:** `pages.yml` maps the repository variables `IMPRINT_NAME`, `IMPRINT_ADDRESS`, `IMPRINT_EMAIL` and `IMPRINT_PHONE` to these variables and builds with `--require-imprint`, so a deployment without the required values fails. Set them under *Settings → Secrets and variables → Actions → Variables* (plain variables, not secrets: the values are published anyway).
+- **Later image build:** pass the same `TASTINGSETS_IMPRINT_*` variables to the build or the container; no code change is needed.
+- Without the variables (local builds, `ci.yml`), the page says that the provider information is not configured and the build prints a warning.
 
 ## Publishing (GitHub Pages)
 

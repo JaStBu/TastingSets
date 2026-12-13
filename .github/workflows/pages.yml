@@ -47,8 +47,15 @@ jobs:
           uv run python -c "from tastingsets import __version__; print(__version__)"
 
       # Aborts on data errors, so no separate validation step is needed here.
+      # The legal notice comes from repository variables (Settings → Secrets and variables →
+      # Actions → Variables), so the code is independent of who operates the site.
       - name: Build site
-        run: uv run tastingsets build --out dist --base-url "/${{ github.event.repository.name }}/"
+        env:
+          TASTINGSETS_IMPRINT_NAME: ${{ vars.IMPRINT_NAME }}
+          TASTINGSETS_IMPRINT_ADDRESS: ${{ vars.IMPRINT_ADDRESS }}
+          TASTINGSETS_IMPRINT_EMAIL: ${{ vars.IMPRINT_EMAIL }}
+          TASTINGSETS_IMPRINT_PHONE: ${{ vars.IMPRINT_PHONE }}
+        run: uv run tastingsets build --out dist --require-imprint --base-url "/${{ github.event.repository.name }}/"
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
