@@ -3,9 +3,6 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
-    # A release tag rebuilds the site so that the footer shows the clean version (e.g. 0.2.0)
-    # instead of a dev version. Needs a tag rule `v*` in the `github-pages` environment.
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -18,44 +15,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Code tests and data validation with a smoke build (see ci.yml).
+  # Data validation with a smoke build (see ci.yml).
   # The deployment only starts if this succeeds.
   ci:
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
-      pull-requests: write
 
   build:
     needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0 # full history and tags, the package version is derived from them
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
+      # The pytasting release is pinned in pyproject.toml / uv.lock.
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Diagnose version
-        run: |
-          echo "GITHUB_REF=$GITHUB_REF"
-          echo "GITHUB_SHA=$GITHUB_SHA"
-          git tag --points-at HEAD
-          uv run python -c "from tastingsets import __version__; print(__version__)"
+      - name: Show pytasting version
+        run: uv run python -c "from pytasting import __version__; print(__version__)"
 
       # Aborts on data errors, so no separate validation step is needed here.
       # The legal notice comes from repository variables (Settings → Secrets and variables →
       # Actions → Variables), so the code is independent of who operates the site.
       - name: Build site
         env:
-          TASTINGSETS_IMPRINT_NAME: ${{ vars.IMPRINT_NAME }}
-          TASTINGSETS_IMPRINT_ADDRESS: ${{ vars.IMPRINT_ADDRESS }}
-          TASTINGSETS_IMPRINT_EMAIL: ${{ vars.IMPRINT_EMAIL }}
-          TASTINGSETS_IMPRINT_PHONE: ${{ vars.IMPRINT_PHONE }}
-        run: uv run tastingsets build --out dist --require-imprint --base-url "/${{ github.event.repository.name }}/"
+          PYTASTING_IMPRINT_NAME: ${{ vars.IMPRINT_NAME }}
+          PYTASTING_IMPRINT_ADDRESS: ${{ vars.IMPRINT_ADDRESS }}
+          PYTASTING_IMPRINT_EMAIL: ${{ vars.IMPRINT_EMAIL }}
+          PYTASTING_IMPRINT_PHONE: ${{ vars.IMPRINT_PHONE }}
+        run: uv run pytasting build --out dist --require-imprint --base-url "/${{ github.event.repository.name }}/"
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
