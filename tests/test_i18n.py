@@ -74,4 +74,7 @@ def test_country_name_for_region_codes():
     assert country_name("GB-SCT", "de") == "Schottland"
     assert country_name("GB-SCT", "en") == "Scotland"
     assert country_name("GB-SCT", "xx") == "Scotland"  # no translation -> English name
+    assert country_name("GB-WLS", "en") == "Wales"
+    assert country_name("GB-WLS", "xx") == "Wales"
+    assert country_name("GB-WLS", "cy") == "Cymru"
     assert country_name("GB-QQQ", "en") == "GB-QQQ"
