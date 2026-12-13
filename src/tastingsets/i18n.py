@@ -71,5 +71,11 @@ def country_name(code: str, lang: str) -> str:
         subdivision = pycountry.subdivisions.get(code=code)
         if subdivision is None:
             return code
-        return _subdivision_translations(lang).gettext(subdivision.name)
+        name = subdivision.name
+        translated = _subdivision_translations(lang).gettext(name)
+        if translated != name:
+            return translated
+        # pycountry annotates Wales as "Wales [Cymru GB-CYM]".  With a language that has no
+        # translation, remove that ISO metadata instead of exposing it in the generated page.
+        return name.partition(" [")[0]
     return Locale.parse(lang).territories.get(code, code)
