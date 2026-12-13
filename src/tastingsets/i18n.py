@@ -13,7 +13,7 @@ from babel import Locale
 
 from tastingsets.languages import DEFAULT_LANGUAGE
 
-DEFAULT_LOCALES_DIR = Path(__file__).resolve().parents[2] / "locales"
+DEFAULT_LOCALES_DIR = Path(__file__).resolve().parent / "locales"
 
 
 def available_languages(locales_dir: Path | str = DEFAULT_LOCALES_DIR) -> list[str]:

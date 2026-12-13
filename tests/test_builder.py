@@ -33,7 +33,7 @@ def test_build_writes_expected_files(data_dir, tmp_path):
 def test_default_build_includes_all_locale_files(data_dir, tmp_path):
     locales_dir = tmp_path / "locales"
     locales_dir.mkdir()
-    source_locales = Path(__file__).parents[1] / "locales"
+    source_locales = Path(__file__).parents[1] / "src" / "tastingsets" / "locales"
     for language in ("de", "fr"):
         source = source_locales / ("en.json" if language == "fr" else "de.json")
         contents = source.read_text(encoding="utf-8")
@@ -269,6 +269,23 @@ def test_imprint_page_uses_environment_values(data_dir, tmp_path, monkeypatch, c
     assert "Telefon" not in de
     assert "Legal notice" in (out / "en" / "imprint" / "index.html").read_text(encoding="utf-8")
     assert 'href="/de/imprint/">Impressum</a>' in (out / "de" / "index.html").read_text(
+        encoding="utf-8"
+    )
+
+
+def test_privacy_page_names_controller_and_is_linked(data_dir, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("TASTINGSETS_IMPRINT_NAME", "Erika Mustermann")
+    monkeypatch.setenv("TASTINGSETS_IMPRINT_ADDRESS", "Musterweg 1")
+    monkeypatch.setenv("TASTINGSETS_IMPRINT_EMAIL", "erika@example.org")
+    out = tmp_path / "dist"
+    assert main(["build", "--data", str(data_dir), "--out", str(out), "--require-imprint"]) == 0
+
+    de = (out / "de" / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert "Datenschutzerklärung" in de
+    assert "Erika Mustermann" in de
+    assert 'href="mailto:erika@example.org"' in de
+    assert "Privacy policy" in (out / "en" / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert 'href="/de/privacy/">Datenschutz</a>' in (out / "de" / "index.html").read_text(
         encoding="utf-8"
     )
 

@@ -26,7 +26,10 @@
   </main>
   <footer>
     <p>{{ t('footer.generated') }}</p>
-    <p><a href="{{ url_for(lang ~ '/imprint/') }}">{{ t('footer.imprint') }}</a></p>
+    <p>
+      <a href="{{ url_for(lang ~ '/imprint/') }}">{{ t('footer.imprint') }}</a>
+      · <a href="{{ url_for(lang ~ '/privacy/') }}">{{ t('footer.privacy') }}</a>
+    </p>
     <p class="app-info">
       {% set app_label = 'TastingSets' ~ (' v' ~ app_version if app_version != 'unknown' else '') %}
       {% if project_url %}<a href="{{ project_url }}">{{ app_label }}</a>{% else %}{{ app_label }}{% endif %}
