@@ -38,5 +38,12 @@
   "stats.abv_max": "Maximum",
   "stats.abv_mean": "Durchschnitt",
   "stats.unknown": "unbekannt",
-  "footer.generated": "Automatisch generiert aus den Daten im Repository."
+  "footer.generated": "Automatisch generiert aus den Daten im Repository.",
+  "footer.imprint": "Impressum",
+  "imprint.heading": "Impressum",
+  "imprint.provider": "Angaben gemäß § 5 DDG",
+  "imprint.contact": "Kontakt",
+  "imprint.email": "E-Mail",
+  "imprint.phone": "Telefon",
+  "imprint.not_configured": "Die Anbieterkennzeichnung ist nicht konfiguriert."
 }

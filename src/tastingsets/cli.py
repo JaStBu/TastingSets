@@ -8,6 +8,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from tastingsets.imprint import Imprint
 from tastingsets.repository.json_repository import JsonRepository
 from tastingsets.schemas import write_schemas
 from tastingsets.site.builder import BuildError, build
@@ -60,9 +61,19 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 
 def cmd_build(args: argparse.Namespace) -> int:
+    imprint = Imprint.from_env()
+    missing = imprint.missing()
+    if missing:
+        message = f"legal notice incomplete, set: {', '.join(missing)}"
+        if args.require_imprint:
+            print(f"error: {message}", file=sys.stderr)
+            return 2
+        print(f"warning: {message}", file=sys.stderr)
     try:
         repo = JsonRepository(args.data)
-        written = build(repo, args.out, base_url=args.base_url, languages=args.languages)
+        written = build(
+            repo, args.out, base_url=args.base_url, languages=args.languages, imprint=imprint
+        )
     except (FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -97,6 +108,11 @@ def build_parser() -> argparse.ArgumentParser:
     build_parser_.add_argument("--out", type=Path, default=Path("dist"))
     build_parser_.add_argument("--base-url", default="/", help="e.g. /TastingSets/")
     build_parser_.add_argument("--languages", nargs="+")
+    build_parser_.add_argument(
+        "--require-imprint",
+        action="store_true",
+        help="fail if the legal notice variables (TASTINGSETS_IMPRINT_*) are not set",
+    )
     build_parser_.set_defaults(func=cmd_build)
 
     schema_parser = subparsers.add_parser("schema", help="write JSON schemas of the data files")

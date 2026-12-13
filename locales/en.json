@@ -38,5 +38,12 @@
   "stats.abv_max": "Maximum",
   "stats.abv_mean": "Average",
   "stats.unknown": "unknown",
-  "footer.generated": "Generated automatically from the data in the repository."
+  "footer.generated": "Generated automatically from the data in the repository.",
+  "footer.imprint": "Legal notice",
+  "imprint.heading": "Legal notice (Impressum)",
+  "imprint.provider": "Information pursuant to § 5 DDG",
+  "imprint.contact": "Contact",
+  "imprint.email": "Email",
+  "imprint.phone": "Phone",
+  "imprint.not_configured": "The provider information is not configured."
 }
