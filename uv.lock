@@ -280,8 +280,8 @@ wheels = [
 
 [[package]]
 name = "pytasting"
-version = "0.4.1"
-source = { git = "https://github.com/JaStBu/pytasting?tag=v0.4.1#62b8bd71e3027ad719ac3fd6413953e5d7a14287" }
+version = "1.0.0"
+source = { git = "https://github.com/JaStBu/pytasting?tag=v1.0.0#a79b77381fc381c87f8e6ba303b24d998669c2e5" }
 dependencies = [
     { name = "babel" },
     { name = "jinja2" },
@@ -298,7 +298,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pytasting", git = "https://github.com/JaStBu/pytasting?tag=v0.4.1" }]
+requires-dist = [{ name = "pytasting", git = "https://github.com/JaStBu/pytasting?tag=v1.0.0" }]
 
 [[package]]
 name = "typing-extensions"
