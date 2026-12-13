@@ -33,7 +33,7 @@ def test_build_writes_expected_files(data_dir, tmp_path):
 def test_default_build_includes_all_locale_files(data_dir, tmp_path):
     locales_dir = tmp_path / "locales"
     locales_dir.mkdir()
-    source_locales = Path(__file__).parents[1] / "locales"
+    source_locales = Path(__file__).parents[1] / "src" / "tastingsets" / "locales"
     for language in ("de", "fr"):
         source = source_locales / ("en.json" if language == "fr" else "de.json")
         contents = source.read_text(encoding="utf-8")

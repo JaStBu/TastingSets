@@ -22,7 +22,7 @@ Commands:
 | Command | Purpose |
 | --- | --- |
 | `tastingsets validate [--data DIR] [--strict]` | Validates all data files. Exit code 1 on errors (with `--strict` also on warnings). Inside GitHub Actions, findings are also printed as annotations. |
-| `tastingsets build [--data DIR] [--out DIR] [--base-url /TastingSets/] [--languages LANG ...] [--require-imprint]` | Validates and generates the static site. By default, builds every language with a JSON file in `locales/`; `--languages` selects a subset. Aborts on errors. The legal notice is read from environment variables, see [Legal notice](#legal-notice-impressum); `--require-imprint` aborts if they are missing. |
+| `tastingsets build [--data DIR] [--out DIR] [--base-url /TastingSets/] [--languages LANG ...] [--require-imprint]` | Validates and generates the static site. By default, builds every language with a JSON file in `src/tastingsets/locales/`; `--languages` selects a subset. Aborts on errors. The legal notice is read from environment variables, see [Legal notice](#legal-notice-impressum); `--require-imprint` aborts if they are missing. |
 | `tastingsets schema [--out DIR]` | Writes the JSON schemas to `schemas/` (optional, editor support only, see [Editor support](#editor-support-optional)). |
 
 ## Data model
@@ -64,7 +64,7 @@ A *set member* is embedded in its tasting set: `member_id` (string), `spirit_id`
 
 ### Languages
 
-The default language is defined once in `src/tastingsets/languages.py` (currently `de`). It is required in every localized field (`names`, `description`), it is the fallback for localized content and UI strings, it must always be built, and `/index.html` redirects to it. To use another default language (e.g. Spanish), change `DEFAULT_LANGUAGE`, add `locales/es.json` with the same keys as the other locale files, and add the language to all localized fields in `data/` (`uv run tastingsets validate` lists every affected document).
+The default language is defined once in `src/tastingsets/languages.py` (currently `de`). It is required in every localized field (`names`, `description`), it is the fallback for localized content and UI strings, it must always be built, and `/index.html` redirects to it. To use another default language (e.g. Spanish), change `DEFAULT_LANGUAGE`, add `src/tastingsets/locales/es.json` with the same keys as the other locale files, and add the language to all localized fields in `data/` (`uv run tastingsets validate` lists every affected document).
 
 ### Validation
 
@@ -126,7 +126,7 @@ Every page links to a localized legal notice (`/<lang>/imprint/`) in the footer.
 - **Later image build:** pass the same `TASTINGSETS_IMPRINT_*` variables to the build or the container; no code change is needed.
 - Without the variables (local builds, `ci.yml`), the page says that the provider information is not configured and the build prints a warning.
 
-The footer also links to a localized privacy policy (`/<lang>/privacy/`). It names the same person as controller (from the variables above) and describes the hosting on GitHub Pages, the absence of cookies, tracking and external content, email contact and the GDPR rights. Its text lives in the `privacy.*` keys in `locales/`; if the site starts embedding external content (fonts, scripts, analytics), update it accordingly.
+The footer also links to a localized privacy policy (`/<lang>/privacy/`). It names the same person as controller (from the variables above) and describes the hosting on GitHub Pages, the absence of cookies, tracking and external content, email contact and the GDPR rights. Its text lives in the `privacy.*` keys in `src/tastingsets/locales/`; if the site starts embedding external content (fonts, scripts, analytics), update it accordingly.
 
 ## Publishing (GitHub Pages)
 

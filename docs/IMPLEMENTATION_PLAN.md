@@ -131,10 +131,10 @@ Dasselbe Set mit optionalen Gruppen (statt `members` steht `groups`):
      distilleries/      z.B. scotland.json, italy.json
      spirits/           z.B. a-m.json, n-z.json
      tasting_sets/      eine Datei pro Set, z.B. advent-2025.json
-   locales/
-     de.json
-     en.json            Texte der Oberfläche
    src/tastingsets/
+     locales/
+       de.json
+       en.json          Texte der Oberfläche
      __init__.py
      __main__.py
      models.py
@@ -282,10 +282,10 @@ F. **Tests:** `tests/test_groups.py` (Modell, Laden, Catalog, Statistik, Seite),
 *Hängt an Phase 4 und 5.*
 
 15. `i18n.py`:
-    - Lädt `locales/<lang>.json` (flache Key-Value-Paare) und stellt `t(key)` bereit. Fehlt ein Key, wird auf `de` zurückgefallen, danach auf den Key selbst.
+    - Lädt `src/tastingsets/locales/<lang>.json` (flache Key-Value-Paare) und stellt `t(key)` bereit. Fehlt ein Key, wird auf `de` zurückgefallen, danach auf den Key selbst.
     - `localized(names, lang)` für Kategorienamen.
     - `country_name(code, lang)`: Ländercodes über `babel.Locale(lang).territories`, Regionscodes (mit `-`) über den übersetzten Namen aus `pycountry.subdivisions`.
-    - Die Sprachen werden standardmäßig aus den JSON-Dateien in `locales/` ermittelt; die CLI-Option `--languages` kann eine Teilmenge auswählen. Deutsch steht, sofern vorhanden, an erster Stelle.
+    - Die Sprachen werden standardmäßig aus den JSON-Dateien in `src/tastingsets/locales/` ermittelt; die CLI-Option `--languages` kann eine Teilmenge auswählen. Deutsch steht, sofern vorhanden, an erster Stelle.
 16. `site/builder.py`:
     - `build(repo, out_dir, base_url="/", languages=None)`. Ohne explizite Sprachen werden alle Locale-Dateien gebaut. Zuerst läuft die Validierung; bei Fehlern wird mit einer Exception abgebrochen.
     - Jinja2-Environment mit `autoescape=True` und den Funktionen `t`, `localized`, `country_name` und `url_for(path)`; `url_for` beachtet `base_url`.
