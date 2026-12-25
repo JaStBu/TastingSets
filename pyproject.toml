@@ -11,4 +11,4 @@ required-version = ">=0.5"
 
 # The pinned release of the code. Renovate updates the tag; `uv lock` updates uv.lock.
 [tool.uv.sources]
-pytasting = { git = "https://github.com/JaStBu/pytasting", tag = "v1.0.1" }
+pytasting = { git = "https://github.com/JaStBu/pytasting", tag = "v1.0.2" }
